@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal Architect E-Learning Module</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .sidebar-link.active {
+            background-color: #4f46e5;
+            color: white;
+        }
+        .sidebar-link.active i {
+            color: white;
+        }
+        .quiz-option:hover {
+            background-color: #e0e7ff;
+        }
+        .quiz-option.selected {
+            background-color: #c7d2fe;
+            border-color: #4f46e5;
+        }
+        .quiz-option.correct {
+            background-color: #dcfce7;
+            border-color: #22c55e;
+        }
+        .quiz-option.incorrect {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .narration-controls button {
+            transition: all 0.2s ease-in-out;
+        }
+        .narration-controls button:hover {
+            transform: scale(1.1);
+        }
+        /* Modal styles */
+        .modal-overlay {
+            transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            transition: transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="w-72 bg-white shadow-md flex-shrink-0 flex flex-col">
+            <div class="p-6">
+                <h1 id="module-title" class="text-2xl font-bold text-indigo-600">PA Training</h1>
+                <p class="text-sm text-gray-500 mt-1">E-Learning Module</p>
+            </div>
+            <nav id="sidebar-nav" class="mt-6 flex-grow overflow-y-auto"></nav>
+            <div class="p-4 border-t">
+                 <button id="reference-btn" class="w-full flex items-center py-3 px-6 text-gray-700 hover:bg-gray-200 rounded-lg">
+                    <i class="fas fa-image w-6 text-gray-500"></i>
+                    <span class="ml-3">Reference</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-6 md:p-10">
+            <div id="main-content">
+                <!-- Content Sections will be injected here -->
+            </div>
+             <div class="mt-8 pt-6 border-t flex justify-between items-center">
+                <button id="prev-btn" class="bg-gray-300 text-gray-700 font-bold py-2 px-6 rounded-lg hover:bg-gray-400 transition-colors" disabled>Previous</button>
+                <button id="next-btn" class="bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-indigo-700 transition-colors">Next</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Reference Image Modal -->
+    <div id="reference-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden modal-overlay opacity-0">
+        <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-full overflow-auto modal-content transform scale-95">
+            <div class="p-4 border-b flex justify-between items-center">
+                <h3 class="text-lg font-semibold">Quote Screen Reference</h3>
+                <button id="close-modal-btn" class="text-gray-500 hover:text-gray-800 text-2xl font-bold">&times;</button>
+            </div>
+            <div class="p-4">
+                <img src="https://pitsco-education.file.force.com/sfc/dist/version/renditionDownload?rendition=ORIGINAL_Png&versionId=068Uq00000MVHTH&operationContext=DELIVERY&contentId=05TUq00000UIsLj&page=0&d=/a/Uq000002X57p/bSY_hgW_eAHIu8BtI8W3a0TRVQmJc16NmHdz5zHQ8a8&oid=00DHr000003YoVt&dpt=null&viewId=" alt="PA Screenshot Reference" class="w-full h-auto">
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const modules = [
+            {
+                id: "introduction",
+                sidebarLabel: "Introduction",
+                icon: "fa-home",
+                title: "Welcome!",
+                content: `
+                    <p class="mt-4 text-gray-600 leading-relaxed">This guide provides interactive instructions for key tasks in Proposal Architect (PA), from creating quotes in Salesforce to advanced opportunity management.</p>
+                    <p class="mt-4 text-gray-600 leading-relaxed">This expanded module will cover the quoting process in greater detail. Use the narration buttons to have the content read to you. Click "Next" to begin.</p>
+                    <div class="mt-8 bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-lg">
+                        <h3 class="text-lg font-semibold text-indigo-800">Learning Objectives</h3>
+                        <ul class="mt-2 list-disc list-inside text-indigo-700 space-y-1">
+                            <li>Confidently launch and create new quotes from Salesforce.</li>
+                            <li>Master the layout and functions of the PA quote screen.</li>
+                            <li>Efficiently manage products, financials, and advanced quote actions.</li>
+                            <li>Understand the full lifecycle of a quote from creation to post-send management.</li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                id: "module1",
+                sidebarLabel: "Getting Started",
+                icon: "fa-rocket",
+                title: "Module 1: Getting Started",
+                content: `
+                    <div class="space-y-8">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Step 1: Launch a Quote from Salesforce</h3>
+                            <p class="text-gray-600 mb-4">Your quoting process will always begin in Salesforce. Navigate to the Opportunity you want to quote, and click the <strong>Launch a Quote</strong> button.</p>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Step 2: Set the Opportunity Type</h3>
+                            <p class="text-gray-600 mb-4">After launching, a "NEW OPPORTUNITY" pop-up will appear in PA. For nearly all standard quotes, the default selection of <strong>Pitsco Quote</strong> is correct. Click <strong>SAVE AND CONTINUE</strong>.</p>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-red-600 mb-2">Troubleshooting: No Contacts Found</h3>
+                            <p class="text-gray-600 mb-4">If you see a "No contacts were found" error, it's a hard stop. You must return to the Salesforce Opportunity and add a contact under the <strong>Contact Roles</strong> section before PA will allow you to proceed.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "knowledge_check_1",
+                sidebarLabel: "Knowledge Check 1",
+                icon: "fa-question-circle",
+                title: "Knowledge Check",
+                isQuiz: true,
+                content: `
+                    <div id="quiz-1">
+                        <p class="text-lg font-semibold mb-4">Where does the quoting process for an existing opportunity begin?</p>
+                        <div class="space-y-3">
+                            <div class="quiz-option border-2 rounded-lg p-4 cursor-pointer" onclick="checkAnswer(0, 'A')">A) Directly within Proposal Architect (PA).</div>
+                            <div class="quiz-option border-2 rounded-lg p-4 cursor-pointer" onclick="checkAnswer(0, 'B')">B) From the Opportunity record in Salesforce.</div>
+                            <div class="quiz-option border-2 rounded-lg p-4 cursor-pointer" onclick="checkAnswer(0, 'C')">C) By creating a new Contact in Salesforce.</div>
+                        </div>
+                        <p id="feedback-0" class="mt-4 text-md font-semibold"></p>
+                    </div>
+                `,
+                answer: 'B'
+            },
+            {
+                id: "module2",
+                sidebarLabel: "Anatomy of a Quote",
+                icon: "fa-compass",
+                title: "Module 2: Anatomy of the Quote Screen",
+                content: `
+                     <div class="space-y-8">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Header and Progress Bar</h3>
+                            <p class="text-gray-600 mb-4">The top of the screen contains main navigation and a visual progress bar that tracks your stage: Account/Billing, Shipping, Details, Products, and Send. This helps you understand where you are in the workflow.</p>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Quote Status and Customer Information</h3>
+                            <p class="text-gray-600 mb-4">This section shows the quote's current stage (e.g., In Progress, Sent, Ordered) and displays the confirmed Billing and Shipping addresses. It's a quick way to verify the core details.</p>
+                        </div>
+                         <div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Opportunity Details Panel</h3>
+                            <p class="text-gray-600 mb-4">The right-hand panel provides a high-level summary of the sales opportunity, including key dates, budget, current quote value, and sales stage. Keeping this information accurate is vital for forecasting.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "module3",
+                sidebarLabel: "Building the Quote",
+                icon: "fa-box-open",
+                title: "Module 3: Building the Quote",
+                content: `
+                    <div class="space-y-8">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Adding Products</h3>
+                            <p class="text-gray-600 mb-4">You have two primary ways to add products: <strong>Quick Add</strong> for when you know the SKU, and <strong>Product Search</strong> to find items by name or number from the catalog. This flexibility allows for efficient quote building.</p>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Managing the Product List</h3>
+                            <p class="text-gray-600 mb-4">Once added, items appear in a list showing quantity, title, and price. You can edit quantities, remove items, and add customer-facing notes to each line item to provide clarity or additional details.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "knowledge_check_2",
+                sidebarLabel: "Knowledge Check 2",
+                icon: "fa-question-circle",
+                title: "Knowledge Check",
+                isQuiz: true,
+                content: `
+                    <div id="quiz-2">
+                        <p class="text-lg font-semibold mb-4">A customer needs a specific note to appear on the quote next to a particular product. Where would you add this?</p>
+                        <div class="space-y-3">
+                            <div class="quiz-option border-2 rounded-lg p-4 cursor-pointer" onclick="checkAnswer(1, 'A')">A) In the Opportunity Details Panel</div>
+                            <div class="quiz-option border-2 rounded-lg p-4 cursor-pointer" onclick="checkAnswer(1, 'B')">B) As a note on the specific line item in the Product List</div>
+                            <div class="quiz-option border-2 rounded-lg p-4 cursor-pointer" onclick="checkAnswer(1, 'C')">C) In the main comments section at the bottom right</div>
+                        </div>
+                        <p id="feedback-1" class="mt-4 text-md font-semibold"></p>
+                    </div>
+                `,
+                answer: 'B'
+            },
+            {
+                id: "module4",
+                sidebarLabel: "Financials",
+                icon: "fa-coins",
+                title: "Module 4: Managing Financials",
+                content: `
+                    <p class="text-gray-600 mb-6">The right-hand panel is your hub for managing the financial aspects of the quote.</p>
+                    <div class="space-y-8">
+                         <div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Applying Discounts</h3>
+                            <p class="text-gray-600 mb-4">Click the "Discounts" button to apply a discount to the subtotal or freight, either as a percentage or a specific dollar amount.</p>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Managing Tax and Freight</h3>
+                            <p class="text-gray-600 mb-4">You can make a quote tax-exempt by unchecking the "Applicable tax" box. Freight can also be edited directly if a custom shipping charge is needed.</p>
+                        </div>
+                    </div>
+                `
+            },
+             {
+                id: "module5",
+                sidebarLabel: "Advanced Actions",
+                icon: "fa-cogs",
+                title: "Module 5: Advanced Quote Actions",
+                content: `
+                    <p class="text-gray-600 mb-6">Go beyond the basics with these powerful features for managing quote versions and attachments.</p>
+                    <div class="space-y-8">
+                         <div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Cloning a Quote</h3>
+                            <p class="text-gray-600 mb-4">The <strong>sheep icon</strong> is a powerful shortcut to clone a quote, creating an exact copy. This is perfect when a customer wants a slight variation of a previous quote, saving you from rebuilding it from scratch.</p>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Attaching Documents</h3>
+                            <p class="text-gray-600 mb-4">Under "Email Options," you can automatically attach important documents like a <strong>Sole Source Letter</strong> or a <strong>Proforma Invoice</strong> before sending the quote.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "knowledge_check_3",
+                sidebarLabel: "Knowledge Check 3",
+                icon: "fa-question-circle",
+                title: "Knowledge Check",
+                isQuiz: true,
+                content: `
+                    <div id="quiz-3">
+                        <p class="text-lg font-semibold mb-4">A customer requests a quote that is identical to one you've already made, but with one item removed. What is the most efficient way to do this?</p>
+                        <div class="space-y-3">
+                            <div class="quiz-option border-2 rounded-lg p-4 cursor-pointer" onclick="checkAnswer(2, 'A')">A) Create a new, blank quote and add all the items again manually.</div>
+                            <div class="quiz-option border-2 rounded-lg p-4 cursor-pointer" onclick="checkAnswer(2, 'B')">B) Use the sheep icon to clone the existing quote, then remove the one item.</div>
+                            <div class="quiz-option border-2 rounded-lg p-4 cursor-pointer" onclick="checkAnswer(2, 'C')">C) Send the customer the old quote and tell them to ignore the extra item.</div>
+                        </div>
+                        <p id="feedback-2" class="mt-4 text-md font-semibold"></p>
+                    </div>
+                `,
+                answer: 'B'
+            },
+            {
+                id: "module6",
+                sidebarLabel: "Finalizing & Sending",
+                icon: "fa-paper-plane",
+                title: "Module 6: Finalizing and Sending the Quote",
+                content: `
+                    <div class="space-y-8">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Step 1: Audit the Quote</h3>
+                            <p class="text-gray-600 mb-4">This is a critical final check. When ready, click the <strong>AUDIT / SEND</strong> button. The system will flag potential issues like items with a $0 price. You must review and acknowledge any warnings to proceed.</p>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Step 2: Choose a Sending Option</h3>
+                            <p class="text-gray-600 mb-4">After the audit, you have three sending options. For a personal touch, <strong>Advance and Download</strong> is recommended, as it allows you to attach the quote PDF to your own personalized email.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "module7",
+                sidebarLabel: "Post-Send Management",
+                icon: "fa-tasks",
+                title: "Module 7: Post-Send Management",
+                content: `
+                    <div class="space-y-8">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Understanding Quote Statuses</h3>
+                            <p class="text-gray-600 mb-4">After a quote is sent, its status will change. It can be <strong>Sent</strong>, <strong>Ordered</strong> (once a PO is received), or <strong>Expired</strong> if the closing date passes.</p>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Closing an Opportunity</h3>
+                            <p class="text-gray-600 mb-4">If you learn that a customer will not be moving forward, it's important to close the opportunity in PA. You can close it as <strong>Lost</strong> (customer chose not to buy) or <strong>Disregarded</strong> (e.g., it was a duplicate or alternate quote that wasn't chosen). This keeps the pipeline clean and forecasting accurate.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "final_quiz",
+                sidebarLabel: "Final Quiz",
+                icon: "fa-check-circle",
+                title: "Final Quiz",
+                isQuiz: true,
+                content: `
+                    <p class="text-gray-600 mb-4">Test your knowledge on the entire module. Please enter your name and answer all questions.</p>
+                    <div class="mb-6">
+                        <label for="learner-name" class="block text-sm font-medium text-gray-700 mb-1">Enter Your Name:</label>
+                        <input type="text" id="learner-name" class="w-full max-w-sm p-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <form id="final-quiz-form" class="space-y-8">
+                        <!-- Question 1 -->
+                        <div>
+                            <p class="font-semibold mb-2">1. A customer has two similar quotes from you and chooses one. What should you do with the quote they did not choose?</p>
+                            <div class="space-y-2">
+                                <label class="flex items-center"><input type="radio" name="q1" value="A" class="mr-2"> A) Leave it as "Sent" in the system.</label>
+                                <label class="flex items-center"><input type="radio" name="q1" value="B" class="mr-2"> B) Close the opportunity as "Lost".</label>
+                                <label class="flex items-center"><input type="radio" name="q1" value="C" class="mr-2"> C) Close the opportunity as "Disregarded".</label>
+                            </div>
+                        </div>
+                        <!-- Question 2 -->
+                        <div>
+                            <p class="font-semibold mb-2">2. Which section of the quote screen is most critical for ensuring accurate company-wide sales forecasting?</p>
+                            <div class="space-y-2">
+                                <label class="flex items-center"><input type="radio" name="q2" value="A" class="mr-2"> A) The Opportunity Details Panel</label>
+                                <label class="flex items-center"><input type="radio" name="q2" value="B" class="mr-2"> B) The Product List</label>
+                                <label class="flex items-center"><input type="radio" name="q2" value="C" class="mr-2"> C) The Customer & Address Info section</label>
+                            </div>
+                        </div>
+                        <!-- Question 3 -->
+                        <div>
+                            <p class="font-semibold mb-2">3. What is the primary function of the "AUDIT / SEND" button?</p>
+                            <div class="space-y-2">
+                                <label class="flex items-center"><input type="radio" name="q3" value="A" class="mr-2"> A) To check for product issues before allowing you to send the quote.</label>
+                                <label class="flex items-center"><input type="radio" name="q3" value="B" class="mr-2"> B) To immediately email the quote to the customer.</label>
+                                <label class="flex items-center"><input type="radio" name="q3" value="C" class="mr-2"> C) To save the quote as a draft.</label>
+                            </div>
+                        </div>
+                        <!-- Question 4 -->
+                        <div>
+                            <p class="font-semibold mb-2">4. A customer needs a formal Proforma Invoice with their quote. How can you provide this?</p>
+                            <div class="space-y-2">
+                                <label class="flex items-center"><input type="radio" name="q4" value="A" class="mr-2"> A) Manually create one outside of the system.</label>
+                                <label class="flex items-center"><input type="radio" name="q4" value="B" class="mr-2"> B) Check the "Proforma Invoice" box under Email Options before sending.</label>
+                                <label class="flex items-center"><input type="radio" name="q4" value="C" class="mr-2"> C) Add a note to the quote asking the accounting team to create one.</label>
+                            </div>
+                        </div>
+                        <!-- Question 5 -->
+                        <div>
+                            <p class="font-semibold mb-2">5. What is the recommended method for sending a quote if you want to add a personalized message?</p>
+                            <div class="space-y-2">
+                                <label class="flex items-center"><input type="radio" name="q5" value="A" class="mr-2"> A) Advance to Email</label>
+                                <label class="flex items-center"><input type="radio" name="q5" value="B" class="mr-2"> B) Advance and Download</label>
+                                <label class="flex items-center"><input type="radio" name="q5" value="C" class="mr-2"> C) Send to Freight Quote</label>
+                            </div>
+                        </div>
+                        <button type="button" onclick="calculateResults()" class="bg-green-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-green-700 transition-colors">Submit Quiz</button>
+                    </form>
+                `
+            },
+            {
+                id: "completion",
+                sidebarLabel: "Completion",
+                icon: "fa-star",
+                isCompletion: true,
+                title: "Congratulations!",
+                content: `` // Populated dynamically
+            }
+        ];
+        const finalQuizAnswers = { q1: 'C', q2: 'A', q3: 'A', q4: 'B', q5: 'B' };
+        const knowledgeCheckAnswers = ['B', 'B', 'B'];
+
+        let currentModuleIndex = 0;
+        const mainContent = document.getElementById('main-content');
+        const sidebarNav = document.getElementById('sidebar-nav');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const synth = window.speechSynthesis;
+        let utterance;
+        
+        const referenceBtn = document.getElementById('reference-btn');
+        const modal = document.getElementById('reference-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        function buildSidebar() {
+            sidebarNav.innerHTML = '';
+            modules.forEach((module, index) => {
+                const link = document.createElement('a');
+                link.href = `#${module.id}`;
+                link.classList.add('sidebar-link', 'flex', 'items-center', 'py-3', 'px-6', 'text-gray-700', 'hover:bg-gray-200');
+                if (module.isCompletion) {
+                    link.classList.add('hidden');
+                    link.id = 'completion-link';
+                }
+                link.innerHTML = `<i class="fas ${module.icon} w-6 text-gray-500"></i><span class="ml-3">${module.sidebarLabel}</span>`;
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    currentModuleIndex = index;
+                    loadModule(currentModuleIndex);
+                });
+                sidebarNav.appendChild(link);
+            });
+        }
+
+        function loadModule(index) {
+            stopNarration();
+            const module = modules[index];
+            
+            let narrationControls = `
+                <div class="narration-controls mb-6 flex items-center gap-2">
+                    <button onclick="playNarration()" title="Read content aloud" class="bg-indigo-500 text-white rounded-full w-10 h-10 flex items-center justify-center shadow-md"><i class="fas fa-play"></i></button>
+                    <button onclick="stopNarration()" title="Stop narration" class="bg-red-500 text-white rounded-full w-10 h-10 flex items-center justify-center shadow-md"><i class="fas fa-stop"></i></button>
+                </div>`;
+            if (module.isQuiz || module.isCompletion) {
+                narrationControls = '';
+            }
+
+            mainContent.innerHTML = `
+                <section id="${module.id}" class="content-section active">
+                    <h2 class="text-3xl font-bold text-gray-800">${module.title}</h2>
+                    <div id="module-inner-content" class="mt-4">
+                        ${module.content}
+                    </div>
+                </section>
+            `;
+            updateNavigation();
+        }
+        
+        function updateNavigation() {
+            document.querySelectorAll('.sidebar-link').forEach((link, index) => {
+                index === currentModuleIndex ? link.classList.add('active') : link.classList.remove('active');
+            });
+            
+            prevBtn.disabled = currentModuleIndex === 0;
+            nextBtn.disabled = currentModuleIndex === modules.length - 1;
+
+            if(modules[currentModuleIndex].isQuiz) {
+                nextBtn.disabled = true;
+            }
+             if(modules[currentModuleIndex].isCompletion) {
+                prevBtn.disabled = false;
+                nextBtn.disabled = true;
+            }
+        }
+
+        function playNarration() {
+            if (synth.speaking) {
+                synth.resume();
+                return;
+            }
+            const contentEl = document.getElementById('module-inner-content');
+            const textToSpeak = contentEl.innerText;
+            utterance = new SpeechSynthesisUtterance(textToSpeak);
+            synth.speak(utterance);
+        }
+
+        function stopNarration() {
+            synth.cancel();
+        }
+
+        function checkAnswer(quizIndex, selectedOption) {
+            const feedbackEl = document.getElementById(`feedback-${quizIndex}`);
+            const options = document.querySelectorAll(`#quiz-${quizIndex+1} .quiz-option`);
+            
+            options.forEach(option => {
+                option.onclick = null;
+                option.style.pointerEvents = 'none';
+            });
+
+            if (selectedOption === knowledgeCheckAnswers[quizIndex]) {
+                feedbackEl.textContent = "Correct! Well done.";
+                feedbackEl.className = 'mt-4 text-md font-semibold text-green-600';
+                event.target.classList.add('correct');
+                nextBtn.disabled = false;
+            } else {
+                feedbackEl.textContent = `Incorrect. The correct answer is ${knowledgeCheckAnswers[quizIndex]}.`;
+                feedbackEl.className = 'mt-4 text-md font-semibold text-red-600';
+                event.target.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.textContent.trim().startsWith(knowledgeCheckAnswers[quizIndex] + ')')) {
+                        opt.classList.add('correct');
+                    }
+                });
+                setTimeout(() => { nextBtn.disabled = false; }, 2000);
+            }
+        }
+
+        function calculateResults() {
+            const form = document.getElementById('final-quiz-form');
+            const learnerName = document.getElementById('learner-name').value || 'Learner';
+            let score = 0;
+            const totalQuestions = Object.keys(finalQuizAnswers).length;
+
+            for (const [question, answer] of Object.entries(finalQuizAnswers)) {
+                const selected = form.elements[question].value;
+                if (selected === answer) score++;
+            }
+            
+            const percentage = Math.round((score / totalQuestions) * 100);
+            const completionModule = modules.find(m => m.isCompletion);
+            
+            completionModule.content = `
+                <div class="text-center bg-white p-8 rounded-lg shadow-lg">
+                     <i class="fas fa-check-circle text-green-500 text-6xl mb-4"></i>
+                    <h3 class="text-3xl font-bold text-gray-800 mb-2">Course Completed, ${learnerName}!</h3>
+                    <p class="text-lg text-gray-700 mb-6">Here are your results:</p>
+                    <div class="bg-indigo-100 border-l-4 border-indigo-500 text-indigo-700 p-6 rounded-lg inline-block shadow-md">
+                        <p class="text-5xl font-bold">${score} / ${totalQuestions}</p>
+                        <p class="text-2xl">(${percentage}%)</p>
+                    </div>
+                    ${percentage >= 80 ? '<p class="mt-8 text-green-600 font-semibold text-xl">Excellent work! You have a strong understanding of the material.</p>' : '<p class="mt-8 text-orange-600 font-semibold text-xl">Good effort! You may want to review some of the modules again.</p>'}
+                </div>
+            `;
+            
+            document.getElementById('completion-link').classList.remove('hidden');
+            currentModuleIndex = modules.length - 1;
+            loadModule(currentModuleIndex);
+        }
+
+        function openModal() {
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('.modal-content').classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeModal() {
+            modal.classList.add('opacity-0');
+            modal.querySelector('.modal-content').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentModuleIndex > 0) {
+                currentModuleIndex--;
+                loadModule(currentModuleIndex);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentModuleIndex < modules.length - 1) {
+                currentModuleIndex++;
+                loadModule(currentModuleIndex);
+            }
+        });
+
+        referenceBtn.addEventListener('click', openModal);
+        closeModalBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        buildSidebar();
+        loadModule(0);
+    </script>
+</body>
+</html>
+
